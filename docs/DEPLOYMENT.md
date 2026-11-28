@@ -71,7 +71,9 @@ When the web app's host proxies the API (the default in [Web app and API address
 
 ## Deploying from GitHub Actions
 
-`.github/workflows/deploy.yml` deploys to a Docker host. It runs on pushes to `main`. It runs every CI check, and when the push changed the API (`apps/server/`, `packages/shared/`, `caddy/`, the lockfile or the compose files), it builds the server image, pushes it to the GitHub Container Registry as `ghcr.io/<owner>/<repository>-server`, and updates the host over SSH: `git pull`, pull the new image, `docker compose up -d`, reload Caddy. The host pulls with the job's own token, so no registry login has to be set up there.
+`.github/workflows/deploy.yml` deploys to a Docker host. It runs on pushes to `main`. It runs every CI check, and when the push changed the API, it builds the server image, pushes it to the GitHub Container Registry as `ghcr.io/<owner>/<repository>-server`, and updates the host over SSH: `git pull`, pull the new image, `docker compose up -d`, reload Caddy. The host pulls with the job's own token, so no registry login has to be set up there.
+
+`.github/scripts/api-changed.mjs` decides what counts as an API change: anything in `apps/server/`, `packages/shared/` or `caddy/`, the compose files, `.dockerignore` or `tsconfig.base.json`. The lockfile covers every workspace, so for a lockfile change it compares the server's production dependencies as the old and new lockfile resolve them, and a web-only dependency bump does not deploy. React is the exception: the Prisma CLI in the image needs it for Prisma Studio, so a React bump changes the image too.
 
 The deploy jobs are skipped until `DEPLOY_HOST` is set. Configure in the repository settings:
 

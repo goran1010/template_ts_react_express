@@ -22,20 +22,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      # compares the pushed files, and for a lockfile change the server's
+      # production dependencies, using the runner's own Node
       - name: Check for deploy-relevant changes
         id: diff
         env:
           BEFORE: ${{ github.event.before }}
-        # a branch's first push has no previous commit to compare against, so
-        # it always deploys
-        run: |
-          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
-            || git diff --name-only "$BEFORE" "$GITHUB_SHA" \
-              | grep -qE '^(apps/server/|packages/shared/|caddy/|package-lock\.json$|docker-compose(\.prod)?\.yml$)'; then
-            echo "api=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "api=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: echo "api=$(node .github/scripts/api-changed.mjs "$BEFORE" "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
 
   deploy:
     runs-on: ubuntu-latest

@@ -257,7 +257,7 @@ Playwright tests and axe-core accessibility scans that boot the real server and 
 
 The server as a Docker image, run with PostgreSQL behind Caddy (automatic HTTPS) on a Docker host, and deployed by GitHub Actions. The web app deploys to its static host separately.
 
-- Delete `apps/server/Dockerfile`, `.dockerignore`, `docker-compose.yml`, `docker-compose.prod.yml`, `caddy/`, `.env.production.example` and `.github/workflows/deploy.yml`
+- Delete `apps/server/Dockerfile`, `.dockerignore`, `docker-compose.yml`, `docker-compose.prod.yml`, `caddy/`, `.env.production.example`, `.github/workflows/deploy.yml` and `.github/scripts/`
 - `.github/workflows/ci.yml`: remove the `docker` job
 - To run the server image on a container platform instead, keep `apps/server/Dockerfile`, `.dockerignore` and the `docker` CI job, and delete the rest - see [API on a container platform](./DEPLOYMENT.md#api-on-a-container-platform)
 - Set `TRUST_PROXY` for whatever proxies are in front of the server instead, or leave it unset if there are none
