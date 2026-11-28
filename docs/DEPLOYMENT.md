@@ -1,8 +1,8 @@
 # Deployment
 
 - **Web app:** a static build (`apps/web/dist`). `apps/web/netlify.toml` configures Netlify; any static host that supports rewrites works
-- **API and database:** Docker Compose on any Docker host (Caddy, the Node.js server, PostgreSQL)
-- **HTTPS:** automatic through Let's Encrypt (Caddy) and the static host
+- **API and database:** Docker Compose on any Docker host (Caddy, the Node.js server, PostgreSQL), or the server image on a container platform with a managed PostgreSQL
+- **HTTPS:** automatic through Let's Encrypt (Caddy) or the platform, and the static host
 - **Email:** Resend with a verified custom domain
 
 ## Web app and API addresses
@@ -37,6 +37,20 @@ The web app is a single-page app, and social crawlers (Discord, Slack, Facebook,
 
 On a host that already runs a reverse proxy for other apps, remove the `caddy` service and the `caddy/` folder, put the `server` service on that proxy's Docker network under an alias unique to the app, and point the proxy at that alias on port 3000. Leave `db` on the app's own network. `TRUST_PROXY` stays at its default of `1` while that proxy is the only one in front of the server.
 
+## API on a container platform
+
+Platforms that build a Dockerfile from the repository (such as Koyeb, Render or Railway) can run the server image with a managed PostgreSQL instead of the compose stack:
+
+- **Build:** the Dockerfile is `apps/server/Dockerfile`, and the build must start from the repository root, since the image needs `packages/shared` and the root lockfile. On Koyeb, leave **Work directory** empty and set **Dockerfile location** to `apps/server/Dockerfile`: a work directory of `apps/server` leaves the rest of the repository out of the build
+- **Port:** the server listens on `PORT`, which Koyeb and most other platforms set themselves; otherwise set it to the port the platform routes to
+- **Health check:** an HTTP check on `/health`, which also checks the database
+- **Database:** a managed PostgreSQL, with the connection string the provider gives (including its TLS settings) as `DATABASE_URL`
+- **Environment:** the server variables from [SETUP.md](./SETUP.md#server-appsserverenvexample) with production values - `NODE_ENV=production`, `WEBAPP_URL` and `SERVER_URL` as public HTTPS URLs, a real `RESEND_API_KEY` - and `TRUST_PROXY` for the platform's proxies (see [Client IP addresses](#client-ip-addresses))
+- **Migrations and shutdown:** the image applies pending migrations on every start, and the server finishes in-flight requests when the platform stops an instance with SIGTERM
+- **Not needed:** the platform terminates HTTPS, so the compose files, `caddy/` and `.env.production.example` can go - see [Docker deployment](./MODULES.md#docker-deployment)
+
+A platform's own auto-deploy builds every push to `main` without waiting for CI. Protect `main` so it only accepts pull requests whose CI checks passed (repository settings, branch protection, required status checks), or turn auto-deploy off and trigger the platform's deploy from a workflow after CI. `deploy.yml` deploys to a Docker host over SSH and stays skipped without `DEPLOY_HOST`.
+
 ## Client IP addresses
 
 The rate limits and the request log identify clients by IP address, and better-auth uses the same address for its own rate limits and each session's recorded IP. Behind proxies the client's address arrives in `X-Forwarded-For`, a header any client can also send, so `TRUST_PROXY` tells the server which entries to believe:
@@ -57,7 +71,7 @@ When the web app's host proxies the API (the default in [Web app and API address
 
 ## Deploying from GitHub Actions
 
-`.github/workflows/deploy.yml` runs on pushes to `main`. It runs every CI check, and when the push changed the API (`apps/server/`, `packages/shared/`, `caddy/`, the lockfile or the compose files), it builds the server image, pushes it to the GitHub Container Registry as `ghcr.io/<owner>/<repository>-server`, and updates the host over SSH: `git pull`, pull the new image, `docker compose up -d`, reload Caddy. The host pulls with the job's own token, so no registry login has to be set up there.
+`.github/workflows/deploy.yml` deploys to a Docker host. It runs on pushes to `main`. It runs every CI check, and when the push changed the API (`apps/server/`, `packages/shared/`, `caddy/`, the lockfile or the compose files), it builds the server image, pushes it to the GitHub Container Registry as `ghcr.io/<owner>/<repository>-server`, and updates the host over SSH: `git pull`, pull the new image, `docker compose up -d`, reload Caddy. The host pulls with the job's own token, so no registry login has to be set up there.
 
 The deploy jobs are skipped until `DEPLOY_HOST` is set. Configure in the repository settings:
 
