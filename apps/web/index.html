@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My App</title>
+    <meta name="description" content="My App description." />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="My App" />
+    <meta property="og:title" content="My App" />
+    <meta property="og:description" content="My App description." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta
+      property="og:image"
+      content="%VITE_SITE_URL%/images/og-images/og-image.png"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="My App" />
+    <meta name="twitter:description" content="My App description." />
+    <meta
+      name="twitter:image"
+      content="%VITE_SITE_URL%/images/og-images/og-image.png"
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Preload the latin subset of every weight in use so English text never
+         flashes in the fallback font. latin-ext (accented characters) loads
+         on demand through unicode-range in src/styles/index.css. -->
+    <link
+      rel="preload"
+      href="/fonts/roboto-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/roboto-latin-500-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/roboto-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/roboto-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Applies the theme before first paint to avoid a flash of the wrong
+         theme. Mirrors src/utils/theme.ts - keep the two in sync. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

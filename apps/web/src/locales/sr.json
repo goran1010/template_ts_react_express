@@ -1,0 +1,171 @@
+{
+  "app": {
+    "name": "My App"
+  },
+  "meta": {
+    "home": {
+      "title": "Početna",
+      "description": "Opis aplikacije My App."
+    },
+    "notes": {
+      "title": "Bilješke",
+      "description": "Zapišite i uređujte svoje bilješke."
+    },
+    "login": {
+      "title": "Prijava",
+      "description": "Prijavite se na vaš My App nalog."
+    },
+    "signup": {
+      "title": "Registracija",
+      "description": "Napravite besplatan My App nalog."
+    },
+    "profile": {
+      "title": "Moj profil"
+    },
+    "notFound": {
+      "title": "Stranica nije pronađena"
+    },
+    "error": {
+      "title": "Nešto nije u redu"
+    }
+  },
+  "nav": {
+    "skipToContent": "Preskoči na sadržaj",
+    "toggleMenuAria": "Prikaži navigacioni meni",
+    "home": "Početna",
+    "notes": "Bilješke",
+    "login": "Prijava",
+    "profile": "Profil",
+    "theme": "Tema",
+    "toggleThemeAria": "Promijeni temu",
+    "language": "Jezik",
+    "toggleLanguageAria": "Promijeni jezik"
+  },
+  "theme": {
+    "system": "Sistemska",
+    "light": "Svijetla",
+    "dark": "Tamna",
+    "switched": {
+      "system": "Prebačeno na sistemsku temu",
+      "light": "Prebačeno na svijetlu temu",
+      "dark": "Prebačeno na tamnu temu"
+    }
+  },
+  "language": {
+    "system": "Sistemski",
+    "names": {
+      "en": "Engleski",
+      "sr": "Bosanski/Hrvatski/Srpski"
+    },
+    "switched": {
+      "system": "Prebačeno na jezik sistema",
+      "en": "Prebačeno na engleski",
+      "sr": "Prebačeno na bosanski/hrvatski/srpski"
+    }
+  },
+  "footer": {
+    "sourceCode": "Izvorni kod"
+  },
+  "home": {
+    "heading": "Dobrodošli u My App",
+    "intro": "Početni projekat za React i Express. Uredite webapp/src/components/Home/Home.tsx da biste počeli."
+  },
+  "notes": {
+    "heading": "Bilješke",
+    "title": "Naslov",
+    "content": "Sadržaj",
+    "add": "Dodaj bilješku",
+    "empty": "Još nema bilješki.",
+    "delete": "Obriši",
+    "deleteAria": "Obriši bilješku",
+    "messages": {
+      "fetchError": "Nije moguće učitati bilješke. Osvježite stranicu i pokušajte ponovo.",
+      "createSuccess": "Bilješka je dodana.",
+      "createError": "Nije moguće dodati bilješku. Provjerite polja i pokušajte ponovo.",
+      "deleteSuccess": "Bilješka je obrisana.",
+      "deleteError": "Nije moguće obrisati bilješku. Pokušajte ponovo."
+    }
+  },
+  "auth": {
+    "or": "ILI",
+    "continueWithGithub": "Nastavi preko GitHub-a",
+    "continueWithGoogle": "Nastavi preko Google-a",
+    "login": {
+      "heading": "Prijava",
+      "linkText": "Prijava",
+      "noAccountPrefix": "Nemate nalog?",
+      "oauthFailed": "Prijava nije uspjela. Pokušajte ponovo.",
+      "alreadyLoggedIn": "Već ste prijavljeni. Preusmjereni ste na početnu stranicu."
+    },
+    "signup": {
+      "heading": "Kreirajte svoj nalog",
+      "linkText": "Registracija",
+      "haveAccountPrefix": "Već imate nalog?",
+      "blockedWhileLoggedIn": "Ne možete se registrovati dok ste prijavljeni. Preusmjereni ste na početnu stranicu."
+    }
+  },
+  "form": {
+    "requiredHint": "Polja označena sa * su obavezna.",
+    "email": "Email",
+    "password": "Lozinka",
+    "confirmPassword": "Potvrdi lozinku",
+    "create": "Kreiraj"
+  },
+  "validation": {
+    "email": {
+      "invalid": "Unesite ispravnu email adresu"
+    },
+    "password": {
+      "required": "Lozinka je obavezna",
+      "allowedCharacters": "Lozinka može sadržavati samo slova, brojeve, crtice ili donje crte",
+      "minLength": "Lozinka mora imati najmanje 6 karaktera",
+      "requiresNumber": "Lozinka mora sadržavati najmanje jedan broj",
+      "mustMatch": "Lozinka i potvrda lozinke moraju biti iste"
+    }
+  },
+  "messages": {
+    "auth": {
+      "loginFailed": "Prijava nije uspjela. Provjerite email i lozinku, pa pokušajte ponovo.",
+      "loginError": "Došlo je do greške tokom prijave. Pokušajte ponovo za koji trenutak.",
+      "loginSuccess": "Uspješno ste prijavljeni.",
+      "registrationFailed": "Registracija nije uspjela. Provjerite podatke, pa pokušajte ponovo.",
+      "registrationError": "Došlo je do greške tokom registracije. Pokušajte ponovo za koji trenutak.",
+      "registrationSuccess": "Registracija je uspješna. Provjerite email.",
+      "logoutFailed": "Odjava nije uspjela. Pokušajte ponovo.",
+      "logoutError": "Došlo je do greške tokom odjave. Pokušajte ponovo za koji trenutak.",
+      "logoutSuccess": "Uspješno ste odjavljeni."
+    },
+    "loginStatus": {
+      "error": "Nije moguće provjeriti status prijave. Osvježite stranicu i pokušajte ponovo."
+    },
+    "apiError": {
+      "rateLimited": "Previše zahtjeva. Sačekajte 15 minuta, pa pokušajte ponovo.",
+      "authRequired": "Morate biti prijavljeni za ovu radnju. Prijavite se i pokušajte ponovo.",
+      "forbidden": "Nemate dozvolu za ovu radnju."
+    }
+  },
+  "profile": {
+    "title": "Moj profil",
+    "emailAddress": "Email adresa",
+    "currentRole": "Trenutna uloga",
+    "needLogin": "Morate biti prijavljeni da biste vidjeli svoj profil.",
+    "logout": "Odjavi se"
+  },
+  "access": {
+    "goToLogin": "Prijavi se",
+    "goHome": "Idi na početnu stranicu"
+  },
+  "error": {
+    "notFound": "Ovdje nema ničega.",
+    "unexpected": "Nešto nije u redu. Osvježite stranicu ili pokušajte kasnije.",
+    "goHome": "Idi na početnu stranicu"
+  },
+  "notifications": {
+    "title": "Obavijesti",
+    "dismiss": "Zatvori obavijest"
+  },
+  "loading": "Učitavanje",
+  "links": {
+    "opensInNewTab": "(otvara se u novoj kartici)"
+  }
+}

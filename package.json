@@ -9,10 +9,11 @@
   },
   "workspaces": [
     "packages/shared",
-    "apps/server"
+    "apps/server",
+    "apps/web"
   ],
   "scripts": {
-    "dev": "npm run dev -w @my-app/server",
+    "dev": "concurrently --names server,web \"npm run dev -w @my-app/server\" \"npm run dev -w @my-app/web\"",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present -- --run",
@@ -36,6 +37,10 @@
     "concurrently": "^10.0.6",
     "cspell": "^10.3.3",
     "eslint": "^10.10.0",
+    "eslint-plugin-react-dom": "^5.8.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "eslint-plugin-react-x": "^5.8.9",
     "globals": "^17.12.0",
     "prettier": "^3.9.6",
     "typescript": "~6.0.3",

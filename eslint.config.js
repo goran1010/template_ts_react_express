@@ -2,13 +2,17 @@ import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import reactX from "eslint-plugin-react-x";
+import reactDom from "eslint-plugin-react-dom";
 
 export default defineConfig([
   globalIgnores([
     "**/dist/",
     "**/coverage/",
     "**/src/generated/",
-    "webapp/",
+    "apps/web/public/",
     "e2e/",
   ]),
 
@@ -36,9 +40,27 @@ export default defineConfig([
   },
 
   {
-    files: ["apps/server/**/*.ts", "packages/shared/**/*.ts"],
+    files: [
+      "apps/server/**/*.ts",
+      "packages/shared/**/*.ts",
+      "apps/web/scripts/**/*.ts",
+      "apps/web/vite.config.ts",
+    ],
     languageOptions: {
       globals: globals.node,
+    },
+  },
+
+  {
+    files: ["apps/web/{src,__tests__}/**/*.{ts,tsx}"],
+    extends: [
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+      reactX.configs["recommended-typescript"],
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      globals: globals.browser,
     },
   },
 ]);

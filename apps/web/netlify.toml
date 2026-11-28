@@ -1,0 +1,34 @@
+# prerender-meta.ts runs under plain node, which strips TypeScript types
+# natively - pin the build image to the version in .nvmrc
+[build.environment]
+  NODE_VERSION = "26"
+
+# Everything is self-hosted (fonts, images, the theme script) except the API,
+# Sentry reports and OAuth profile photos, so the policy needs no
+# unsafe-inline. Add the API's origin to connect-src if the webapp calls it
+# directly instead of through /server.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.googleusercontent.com https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self' https://*.sentry.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"
+
+# The API through the webapp's own domain, so session cookies stay
+# first-party wherever the API is hosted. The server then needs
+# OAUTH_CALLBACK_BASE_URL=https://<webapp domain>/server. To call the API
+# directly instead (it must share the webapp's registrable domain, such as
+# api.example.com), remove this block and set VITE_SERVER_URL to its URL.
+[[redirects]]
+  from = "/server/*"
+  to = "https://api.example.com/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/"
+  status = 200

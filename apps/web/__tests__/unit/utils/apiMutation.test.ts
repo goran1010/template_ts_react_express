@@ -1,0 +1,172 @@
+import { z } from "zod";
+import { apiMutation } from "../../../src/utils/apiMutation";
+
+import type { RequestContext } from "../../../src/utils/apiMutation";
+
+const fetchMock = vi.fn();
+
+const responseSchema = z.object({ message: z.string() });
+
+function createConfig(overrides = {}) {
+  return {
+    path: "/example-path",
+    method: "POST" as const,
+    body: { id: "item-1" },
+    responseSchema,
+    successMessageKey: "messages.example.success",
+    errorMessageKey: "messages.example.error",
+    logLabel: "run example action",
+    ...overrides,
+  };
+}
+
+function createCtx(): RequestContext {
+  return {
+    addNotification: vi.fn(),
+    setLoading: vi.fn(),
+    t: (key: string) => key,
+  };
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("apiMutation", () => {
+  test("sends the request, notifies and returns the parsed result", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ message: "Done." }),
+    });
+    const ctx = createCtx();
+
+    const result = await apiMutation(createConfig(), ctx);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/example-path"),
+      expect.objectContaining({
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ id: "item-1" }),
+        credentials: "include",
+      }),
+    );
+    expect(result).toEqual({ message: "Done." });
+    expect(ctx.addNotification).toHaveBeenCalledWith({
+      type: "success",
+      message: "messages.example.success",
+    });
+    expect(ctx.setLoading).toHaveBeenNthCalledWith(1, true);
+    expect(ctx.setLoading).toHaveBeenLastCalledWith(false);
+  });
+
+  test("omits the body when the config has none", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ message: "Done." }),
+    });
+
+    await apiMutation(createConfig({ body: undefined }), createCtx());
+
+    const [, options] = (fetchMock.mock.calls[0] ?? []) as [
+      string,
+      RequestInit,
+    ];
+    expect(options).not.toHaveProperty("body");
+  });
+
+  test("notifies with the error message on a failed response", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      json: () =>
+        Promise.resolve({
+          error: { code: "REQUEST_FAILED", message: "Rejected on the server." },
+        }),
+    });
+    const consoleWarnSpy = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => undefined);
+    const ctx = createCtx();
+
+    const result = await apiMutation(createConfig(), ctx);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      "Failed to run example action:",
+      "Rejected on the server.",
+    );
+    expect(ctx.addNotification).toHaveBeenCalledWith({
+      type: "error",
+      message: "messages.example.error",
+    });
+  });
+
+  test("maps a known error code to its shared notification message", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      json: () =>
+        Promise.resolve({
+          error: { code: "FORBIDDEN", message: "Admins only." },
+        }),
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const ctx = createCtx();
+
+    await apiMutation(createConfig(), ctx);
+
+    expect(ctx.addNotification).toHaveBeenCalledWith({
+      type: "error",
+      message: "messages.apiError.forbidden",
+    });
+  });
+
+  test("returns null when a successful response is malformed", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    const ctx = createCtx();
+
+    const result = await apiMutation(createConfig(), ctx);
+
+    expect(result).toBeNull();
+    expect(ctx.addNotification).toHaveBeenCalledWith({
+      type: "error",
+      message: "messages.example.error",
+    });
+    expect(consoleErrorSpy).toHaveBeenCalled();
+  });
+
+  test("uses the caught-error message when the request throws", async () => {
+    const requestError = new Error("Network failure");
+    fetchMock.mockRejectedValue(requestError);
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    const ctx = createCtx();
+
+    await apiMutation(
+      createConfig({ caughtErrorMessageKey: "messages.example.caught" }),
+      ctx,
+    );
+
+    expect(ctx.addNotification).toHaveBeenCalledWith({
+      type: "error",
+      message: "messages.example.caught",
+    });
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      "Error trying to run example action:",
+      requestError,
+    );
+  });
+});

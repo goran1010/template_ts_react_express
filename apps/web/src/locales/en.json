@@ -1,0 +1,171 @@
+{
+  "app": {
+    "name": "My App"
+  },
+  "meta": {
+    "home": {
+      "title": "Home",
+      "description": "My App description."
+    },
+    "notes": {
+      "title": "Notes",
+      "description": "Write down and manage your notes."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your My App account."
+    },
+    "signup": {
+      "title": "Sign up",
+      "description": "Create a free My App account."
+    },
+    "profile": {
+      "title": "My profile"
+    },
+    "notFound": {
+      "title": "Page not found"
+    },
+    "error": {
+      "title": "Something went wrong"
+    }
+  },
+  "nav": {
+    "skipToContent": "Skip to content",
+    "toggleMenuAria": "Toggle navigation menu",
+    "home": "Home",
+    "notes": "Notes",
+    "login": "Log In",
+    "profile": "Profile",
+    "theme": "Theme",
+    "toggleThemeAria": "Toggle theme",
+    "language": "Language",
+    "toggleLanguageAria": "Toggle language"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "switched": {
+      "system": "Switched to system theme",
+      "light": "Switched to light theme",
+      "dark": "Switched to dark theme"
+    }
+  },
+  "language": {
+    "system": "System",
+    "names": {
+      "en": "English",
+      "sr": "Bosnian/Croatian/Serbian"
+    },
+    "switched": {
+      "system": "Switched to system language",
+      "en": "Switched to English",
+      "sr": "Switched to Bosnian/Croatian/Serbian"
+    }
+  },
+  "footer": {
+    "sourceCode": "Source code"
+  },
+  "home": {
+    "heading": "Welcome to My App",
+    "intro": "A React and Express starter. Edit webapp/src/components/Home/Home.tsx to get started."
+  },
+  "notes": {
+    "heading": "Notes",
+    "title": "Title",
+    "content": "Content",
+    "add": "Add note",
+    "empty": "No notes yet.",
+    "delete": "Delete",
+    "deleteAria": "Delete note",
+    "messages": {
+      "fetchError": "Could not load notes. Refresh the page and try again.",
+      "createSuccess": "Note added.",
+      "createError": "Could not add the note. Check the fields and try again.",
+      "deleteSuccess": "Note deleted.",
+      "deleteError": "Could not delete the note. Try again."
+    }
+  },
+  "auth": {
+    "or": "OR",
+    "continueWithGithub": "Continue with GitHub",
+    "continueWithGoogle": "Continue with Google",
+    "login": {
+      "heading": "Log in",
+      "linkText": "Log In",
+      "noAccountPrefix": "Don't have an account?",
+      "oauthFailed": "Login failed. Please try again.",
+      "alreadyLoggedIn": "You are already logged in. Redirected to the home page."
+    },
+    "signup": {
+      "heading": "Create your account",
+      "linkText": "Sign Up",
+      "haveAccountPrefix": "Already have an account?",
+      "blockedWhileLoggedIn": "You can't sign up while logged in. Redirected to the home page."
+    }
+  },
+  "form": {
+    "requiredHint": "Fields marked with * are required.",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "create": "Create"
+  },
+  "validation": {
+    "email": {
+      "invalid": "Please enter a valid email address"
+    },
+    "password": {
+      "required": "Password is required",
+      "allowedCharacters": "Password can only contain letters, numbers, dashes, or underscores",
+      "minLength": "Password must have at least 6 characters",
+      "requiresNumber": "Password must contain at least one number",
+      "mustMatch": "Password and confirm password fields must match"
+    }
+  },
+  "messages": {
+    "auth": {
+      "loginFailed": "Login failed. Check your email and password, then try again.",
+      "loginError": "Something went wrong during login. Try again in a moment.",
+      "loginSuccess": "Successfully logged in.",
+      "registrationFailed": "Registration failed. Check your details, then try again.",
+      "registrationError": "Something went wrong during registration. Try again in a moment.",
+      "registrationSuccess": "Registration successful! Check your email.",
+      "logoutFailed": "Logout did not complete. Try again.",
+      "logoutError": "Something went wrong during logout. Try again in a moment.",
+      "logoutSuccess": "Successfully logged out."
+    },
+    "loginStatus": {
+      "error": "Could not check your login status. Refresh the page and try again."
+    },
+    "apiError": {
+      "rateLimited": "Too many requests. Please wait 15 minutes, then try again.",
+      "authRequired": "You need to be logged in for this. Log in and try again.",
+      "forbidden": "You do not have permission for this action."
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "emailAddress": "Email Address",
+    "currentRole": "Current Role",
+    "needLogin": "You need to be logged in to view your profile.",
+    "logout": "Log out"
+  },
+  "access": {
+    "goToLogin": "Log In",
+    "goHome": "Go to Home Page"
+  },
+  "error": {
+    "notFound": "There is nothing here.",
+    "unexpected": "Something went wrong. Reload the page or try again later.",
+    "goHome": "Go to Home Page"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "dismiss": "Dismiss notification"
+  },
+  "loading": "Loading",
+  "links": {
+    "opensInNewTab": "(opens in new tab)"
+  }
+}
