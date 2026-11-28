@@ -37,4 +37,20 @@ describe("request logging", () => {
     });
     expect(everythingLogged()).not.toContain("secret-oauth-code");
   });
+
+  test("keeps the password-reset token out of the logs", async () => {
+    await request(app).get(
+      "/api/auth/reset-password/secret-reset-token?callbackURL=/reset-password",
+    );
+
+    await vi.waitFor(() => {
+      expect(logger.info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: "/api/auth/reset-password/[redacted]",
+        }),
+        "Request completed",
+      );
+    });
+    expect(everythingLogged()).not.toContain("secret-reset-token");
+  });
 });

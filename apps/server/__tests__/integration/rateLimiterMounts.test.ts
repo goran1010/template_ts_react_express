@@ -27,6 +27,12 @@ describe("rate limiter mounts", () => {
 
     await request(app).post("/api/auth/send-verification-email").send({});
     expect(rateLimiter.auth).toHaveBeenCalledTimes(3);
+
+    await request(app).post("/api/auth/request-password-reset").send({});
+    expect(rateLimiter.auth).toHaveBeenCalledTimes(4);
+
+    await request(app).post("/api/auth/reset-password").send({});
+    expect(rateLimiter.auth).toHaveBeenCalledTimes(5);
   });
 
   test("get-session hits the general auth limiter, not the strict one", async () => {

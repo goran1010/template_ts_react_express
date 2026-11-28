@@ -38,6 +38,8 @@ app.use(
     "/api/auth/sign-in",
     "/api/auth/sign-up",
     "/api/auth/send-verification-email",
+    "/api/auth/request-password-reset",
+    "/api/auth/reset-password",
   ],
   rateLimiter.auth,
 );

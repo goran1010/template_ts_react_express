@@ -2,10 +2,13 @@ import { logger } from "./logger.js";
 
 import type { Request, Response, NextFunction } from "express";
 
-// Query strings carry email-verification tokens and OAuth codes, so they
-// never reach the logs.
+// Query strings carry email-verification tokens and OAuth codes, and
+// better-auth puts the password-reset token in the path, so neither may
+// reach the logs.
 function loggablePath(url: string) {
-  return url.replace(/\?.*$/, "");
+  return url
+    .replace(/\?.*$/, "")
+    .replace(/\/reset-password\/[^/]+/, "/reset-password/[redacted]");
 }
 
 // Docker's health check calls it every 30 seconds

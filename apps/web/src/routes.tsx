@@ -4,6 +4,8 @@ import { Home } from "./components/Home/Home";
 import { Notes } from "./components/Notes/Notes";
 import { LogIn } from "./components/LogIn/LogIn";
 import { SignUp } from "./components/SignUp/SignUp";
+import { ForgotPassword } from "./components/ForgotPassword/ForgotPassword";
+import { ResetPassword } from "./components/ResetPassword/ResetPassword";
 import { Profile } from "./components/Profile/Profile";
 
 const routes = [
@@ -16,6 +18,8 @@ const routes = [
       { path: "notes", element: <Notes /> },
       { path: "login", element: <LogIn /> },
       { path: "signup", element: <SignUp /> },
+      { path: "forgot-password", element: <ForgotPassword /> },
+      { path: "reset-password", element: <ResetPassword /> },
       { path: "profile", element: <Profile /> },
     ],
   },

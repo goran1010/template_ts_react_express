@@ -4,6 +4,7 @@ import { RootContext } from "../../contextData/RootContext";
 import { Button } from "../sharedComponents/Button";
 import { Input } from "../sharedComponents/Input";
 import { Label } from "../sharedComponents/Label";
+import { TextLink } from "../sharedComponents/TextLink";
 import { handleSubmitLogIn } from "./utils/handleSubmitLogIn";
 import {
   checkLoginFieldValidity,
@@ -88,6 +89,9 @@ function LogInForm({ disabled, onLoadingChange }: LogInFormProps) {
           autoComplete="current-password"
           required
         />
+        <TextLink to="/forgot-password" className="inline-block mt-1 text-sm">
+          {t("auth.login.forgotPassword")}
+        </TextLink>
       </div>
       <div>
         <Button

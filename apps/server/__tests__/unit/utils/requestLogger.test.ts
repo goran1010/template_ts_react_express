@@ -44,6 +44,12 @@ describe("loggablePath", () => {
     ).toBe("/api/auth/verify-email");
   });
 
+  test("redacts the password-reset token in the path", () => {
+    expect(
+      loggablePath("/api/auth/reset-password/secret-token?callbackURL=/reset"),
+    ).toBe("/api/auth/reset-password/[redacted]");
+  });
+
   test("leaves other paths as they are", () => {
     expect(loggablePath("/api/notes/42")).toBe("/api/notes/42");
   });

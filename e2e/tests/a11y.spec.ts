@@ -65,6 +65,26 @@ test("signup page has no detectable a11y violations", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test("forgot password page has no detectable a11y violations", async ({
+  page,
+}) => {
+  await page.goto("/forgot-password");
+  await expect(
+    page.getByRole("heading", { name: "Forgot your password?" }),
+  ).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test("reset password page has no detectable a11y violations", async ({
+  page,
+}) => {
+  await page.goto("/reset-password?token=not-checked-until-submit");
+  await expect(
+    page.getByRole("heading", { name: "Choose a new password" }),
+  ).toBeVisible();
+  await expectNoViolations(page);
+});
+
 test.describe("authenticated pages", () => {
   test.use({ storageState: USER_STORAGE_STATE });
 

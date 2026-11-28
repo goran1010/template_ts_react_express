@@ -1,9 +1,11 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@my-app/shared";
 
 import { prisma } from "../db/prisma.js";
 import { env } from "./env.js";
 import { sendConfirmationEmail } from "../email/confirmationEmail.js";
+import { sendResetPasswordEmail } from "../email/resetPasswordEmail.js";
 import { logger } from "../utils/logger.js";
 
 const auth = betterAuth({
@@ -14,6 +16,14 @@ const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    minPasswordLength: PASSWORD_MIN_LENGTH,
+    maxPasswordLength: PASSWORD_MAX_LENGTH,
+    sendResetPassword: async ({ user, url }) => {
+      await sendResetPasswordEmail(user.email, url);
+    },
+    // a reset is often a response to a leaked password, so it also signs
+    // out every other session
+    revokeSessionsOnPasswordReset: true,
   },
   emailVerification: {
     sendOnSignUp: true,

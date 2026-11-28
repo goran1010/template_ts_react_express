@@ -27,6 +27,12 @@
     },
     "error": {
       "title": "Nešto nije u redu"
+    },
+    "forgotPassword": {
+      "title": "Zaboravljena lozinka"
+    },
+    "resetPassword": {
+      "title": "Nova lozinka"
     }
   },
   "nav": {
@@ -95,13 +101,28 @@
       "linkText": "Prijava",
       "noAccountPrefix": "Nemate nalog?",
       "oauthFailed": "Prijava nije uspjela. Pokušajte ponovo.",
-      "alreadyLoggedIn": "Već ste prijavljeni. Preusmjereni ste na početnu stranicu."
+      "alreadyLoggedIn": "Već ste prijavljeni. Preusmjereni ste na početnu stranicu.",
+      "forgotPassword": "Zaboravili ste lozinku?"
     },
     "signup": {
       "heading": "Kreirajte svoj nalog",
       "linkText": "Registracija",
       "haveAccountPrefix": "Već imate nalog?",
       "blockedWhileLoggedIn": "Ne možete se registrovati dok ste prijavljeni. Preusmjereni ste na početnu stranicu."
+    },
+    "forgotPassword": {
+      "heading": "Zaboravili ste lozinku?",
+      "description": "Unesite email svog naloga i dobit ćete link za odabir nove lozinke.",
+      "submit": "Pošalji link",
+      "sent": "Ako postoji nalog s tom email adresom, link za novu lozinku je poslan. Provjerite email.",
+      "backToLogin": "Nazad na prijavu"
+    },
+    "resetPassword": {
+      "heading": "Odaberite novu lozinku",
+      "submit": "Promijeni lozinku",
+      "invalidHeading": "Ovaj link nije važeći",
+      "invalidDescription": "Možda je istekao ili je već iskorišten. Zatražite novi link za promjenu lozinke.",
+      "requestNew": "Zatraži novi link"
     }
   },
   "form": {
@@ -117,8 +138,7 @@
     },
     "password": {
       "required": "Lozinka je obavezna",
-      "allowedCharacters": "Lozinka može sadržavati samo slova, brojeve, crtice ili donje crte",
-      "minLength": "Lozinka mora imati najmanje 6 karaktera",
+      "minLength": "Lozinka mora imati najmanje 8 karaktera",
       "requiresNumber": "Lozinka mora sadržavati najmanje jedan broj",
       "mustMatch": "Lozinka i potvrda lozinke moraju biti iste"
     }
@@ -133,7 +153,12 @@
       "registrationSuccess": "Registracija je uspješna. Provjerite email.",
       "logoutFailed": "Odjava nije uspjela. Pokušajte ponovo.",
       "logoutError": "Došlo je do greške tokom odjave. Pokušajte ponovo za koji trenutak.",
-      "logoutSuccess": "Uspješno ste odjavljeni."
+      "logoutSuccess": "Uspješno ste odjavljeni.",
+      "resetRequestFailed": "Slanje linka nije uspjelo. Provjerite email adresu, pa pokušajte ponovo.",
+      "resetRequestError": "Došlo je do greške tokom slanja linka. Pokušajte ponovo za koji trenutak.",
+      "resetFailed": "Promjena lozinke nije uspjela. Provjerite novu lozinku, pa pokušajte ponovo.",
+      "resetError": "Došlo je do greške tokom promjene lozinke. Pokušajte ponovo za koji trenutak.",
+      "resetSuccess": "Lozinka je promijenjena. Prijavite se novom lozinkom."
     },
     "loginStatus": {
       "error": "Nije moguće provjeriti status prijave. Osvježite stranicu i pokušajte ponovo."

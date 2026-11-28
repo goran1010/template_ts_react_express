@@ -17,3 +17,5 @@ export {
   noteSchema,
 } from "./notes.js";
 export type { CreateNoteInput, Note } from "./notes.js";
+
+export { PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH } from "./auth.js";
