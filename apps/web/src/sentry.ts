@@ -12,8 +12,9 @@ const NETWORK_FAILURES = [
 ];
 
 // Loaded in its own chunk and only when a DSN is set, so builds without
-// Sentry ship none of it and the app never waits for it to start. Errors
-// thrown before it finishes loading are not reported.
+// Sentry never download it and the app never waits for it to start. Until
+// it has loaded, what the SDK catches on its own (uncaught errors, unhandled
+// rejections, console.error) is missed; reportError calls wait for it.
 const sentry: Promise<SentryModule | null> = SENTRY_DSN
   ? import("@sentry/react").then((Sentry) => {
       Sentry.init({
