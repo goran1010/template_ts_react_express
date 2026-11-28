@@ -1,0 +1,95 @@
+name: CI and deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  changes:
+    runs-on: ubuntu-latest
+    name: Check for API changes
+    needs: [ci]
+    # skipped until the deploy target is configured (see docs/DEPLOYMENT.md)
+    if: vars.DEPLOY_HOST != ''
+    outputs:
+      api: ${{ steps.diff.outputs.api }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for deploy-relevant changes
+        id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        # a branch's first push has no previous commit to compare against, so
+        # it always deploys
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+            || git diff --name-only "$BEFORE" "$GITHUB_SHA" \
+              | grep -qE '^(apps/server/|packages/shared/|caddy/|package-lock\.json$|docker-compose(\.prod)?\.yml$)'; then
+            echo "api=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "api=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    runs-on: ubuntu-latest
+    name: Deploy the API
+    needs: [changes]
+    if: needs.changes.outputs.api == 'true'
+    # one deploy at a time; a newer push waits instead of racing this one
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # image names must be lowercase, the repository name may not be
+      - name: Set the image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-server" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push the server image
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: |
+          docker build -f apps/server/Dockerfile -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" .
+          docker push --all-tags "$IMAGE"
+
+      # The host pulls with this job's token, which expires when the job ends,
+      # so private repositories need no registry login set up on the host.
+      # The commit tag pins the exact image this run built.
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          SERVER_IMAGE: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          username: ${{ vars.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: SERVER_IMAGE,REGISTRY_USER,REGISTRY_TOKEN,DEPLOY_PATH
+          script: |
+            set -e
+            cd "$DEPLOY_PATH"
+            git pull --ff-only
+            export COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+            echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
+            docker compose pull server
+            docker logout ghcr.io
+            docker compose up -d
+            docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+            docker image prune -f

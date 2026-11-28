@@ -1,0 +1,70 @@
+name: Feature request
+description: Suggest an idea for this project
+title: "<Short description of your feature>"
+labels: ["feature"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to suggest a feature! Please fill out these fields so your request can be reviewed properly.
+
+        If you have any questions or are unsure about anything, don't hesitate to ask!
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      description: Please confirm the following
+      options:
+        - label: This is not a duplicate of an existing issue (please check our [open issues list](https://github.com/goran1010/my-app/issues))
+          required: true
+        - label: I have read and understand the [Contributing Guidelines](https://github.com/goran1010/my-app/blob/main/docs/CONTRIBUTING.md)
+          required: true
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Feature description
+      description: A clear and concise description of what the feature is
+      placeholder: ex. "Add a way to export the list as CSV..."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: component
+    attributes:
+      label: Component
+      description: Which part of the project does this feature affect?
+      options:
+        - label: Backend / API
+        - label: Frontend / UI
+        - label: Database
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: How important is this feature?
+      options:
+        - Low - Nice to have
+        - Medium - Would improve the overall experience
+        - High - Critical for project goals
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add any other context, screenshots, or mockups about the feature request here
+      placeholder: Screenshots, links to similar implementations, etc.
+    validations:
+      required: false
+
+  - type: input
+    id: contact
+    attributes:
+      label: (Optional) Contact
+      description: Optionally provide your contact info to help coordinate if needed
+      placeholder: ex. email@example.com
+    validations:
+      required: false
