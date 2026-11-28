@@ -2,6 +2,7 @@ class Env {
   public NODE_ENV: "development" | "test" | "production";
   public readonly PORT: number;
   public readonly WEBAPP_URL: string;
+  public readonly TRUST_PROXY: number | string | false;
 
   public readonly DATABASE_URL: string;
   public TEST_DATABASE_URL?: string | undefined;
@@ -22,6 +23,7 @@ class Env {
     this.NODE_ENV = Env.#getNodeEnv();
     this.PORT = Env.#getNumberEnv("PORT");
     this.WEBAPP_URL = Env.#getUrlEnv("WEBAPP_URL");
+    this.TRUST_PROXY = Env.#getTrustProxy();
 
     this.DATABASE_URL = Env.#getEnv("DATABASE_URL");
     this.TEST_DATABASE_URL = Env.#getTestEnv("TEST_DATABASE_URL");
@@ -69,6 +71,16 @@ class Env {
   // a trailing slash never appears in a browser Origin header
   static #getUrlEnv(name: string): string {
     return Env.#getEnv(name).replace(/\/+$/, "");
+  }
+
+  // Express's "trust proxy": how many proxies in front of the server append
+  // to X-Forwarded-For, or a comma-separated list of the addresses to trust.
+  // Unset trusts none, so req.ip is the connecting peer. There is no "true":
+  // it would take the client's own claim as its address.
+  static #getTrustProxy(): number | string | false {
+    const value = Env.#getOptionalEnv("TRUST_PROXY");
+    if (value === undefined) return false;
+    return /^\d+$/.test(value) ? Number(value) : value;
   }
 
   static #getTestEnv(name: string): string | undefined {

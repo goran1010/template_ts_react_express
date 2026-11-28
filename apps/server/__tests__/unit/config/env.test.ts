@@ -82,6 +82,31 @@ describe("env config", () => {
     );
   });
 
+  test("trusts no proxy when TRUST_PROXY is unset or empty", async () => {
+    delete process.env["TRUST_PROXY"];
+    const { env: unset } = await import("../../../src/config/env.js");
+    expect(unset.TRUST_PROXY).toBe(false);
+
+    vi.resetModules();
+    process.env["TRUST_PROXY"] = "";
+    const { env: empty } = await import("../../../src/config/env.js");
+    expect(empty.TRUST_PROXY).toBe(false);
+  });
+
+  test("reads TRUST_PROXY as a hop count when it is a number", async () => {
+    process.env["TRUST_PROXY"] = "2";
+
+    const { env } = await import("../../../src/config/env.js");
+    expect(env.TRUST_PROXY).toBe(2);
+  });
+
+  test("passes a TRUST_PROXY address list through to Express", async () => {
+    process.env["TRUST_PROXY"] = "loopback, 10.0.0.0/8";
+
+    const { env } = await import("../../../src/config/env.js");
+    expect(env.TRUST_PROXY).toBe("loopback, 10.0.0.0/8");
+  });
+
   test("defaults OAUTH_CALLBACK_BASE_URL to SERVER_URL", async () => {
     delete process.env["OAUTH_CALLBACK_BASE_URL"];
 

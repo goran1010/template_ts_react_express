@@ -32,6 +32,7 @@ Fill in the database credentials and a BetterAuth secret in `apps/server/.env`. 
 - `NODE_ENV`: `development`, `test` or `production`
 - `PORT`: server port, usually `3000`
 - `WEBAPP_URL`: web app origin allowed by CORS and BetterAuth
+- `TRUST_PROXY`: optional; which proxies in front of the server to believe about the client's IP - leave it unset locally (see [DEPLOYMENT.md](./DEPLOYMENT.md#client-ip-addresses))
 - `DATABASE_URL`: PostgreSQL connection string for development
 - `TEST_DATABASE_URL`: PostgreSQL connection for server tests (credentials and host only - the suite creates and drops its own databases)
 - `SERVER_URL`: public server base URL, used by BetterAuth for links and callbacks

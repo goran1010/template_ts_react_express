@@ -7,6 +7,7 @@ import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
 import { auth } from "./config/auth.js";
 import { verifyOrigin } from "./auth/verifyOrigin.js";
+import { forwardClientIp } from "./auth/forwardClientIp.js";
 import { logger } from "./utils/logger.js";
 import { loggablePath, requestLogger } from "./utils/requestLogger.js";
 import { sendError } from "./utils/response.js";
@@ -20,9 +21,9 @@ import type { Request, Response, NextFunction } from "express";
 
 const app = express();
 
-// one reverse proxy (Caddy in docker-compose.yml) sits in front of the
-// server, so req.ip comes from its X-Forwarded-For header
-app.set("trust proxy", 1);
+// which proxies' X-Forwarded-For entries to believe when resolving req.ip,
+// which the rate limits and the request log use (see docs/DEPLOYMENT.md)
+app.set("trust proxy", env.TRUST_PROXY);
 
 // before the rate limiter, so rejected (429) requests are logged too
 app.use(requestLogger);
@@ -43,7 +44,7 @@ app.use(
   ],
   rateLimiter.auth,
 );
-app.use("/api/auth", rateLimiter.authGeneral);
+app.use("/api/auth", rateLimiter.authGeneral, forwardClientIp);
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());

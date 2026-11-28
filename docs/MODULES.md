@@ -67,14 +67,14 @@ BetterAuth with email and password (email verification and password reset throug
 ### Server
 
 - Delete `src/auth/`, `src/email/`, `src/config/auth.ts`, `src/expressTypes.d.ts`, `src/routes/usersRouter.ts` and `src/controllers/usersController.ts`
-- `src/app.ts`: remove the `toNodeHandler`, `auth` and `verifyOrigin` imports, the `/api/auth` block (the two limiter mounts and the handler, with their comment), and `verifyOrigin` from the `/api` mount. Without session cookies, CORS no longer needs `credentials: true`
+- `src/app.ts`: remove the `toNodeHandler`, `auth`, `verifyOrigin` and `forwardClientIp` imports, the `/api/auth` block (the limiter mounts, `forwardClientIp` and the handler, with their comment), and `verifyOrigin` from the `/api` mount. Without session cookies, CORS no longer needs `credentials: true`
 - `src/utils/rateLimiter.ts`: remove the `auth` and `authGeneral` limiters
 - `src/utils/requestLogger.ts`: the reset-password redaction in `loggablePath` can go
 - `src/sentry.ts`: remove the better-auth check in `beforeSend`
 - `src/routes/apiRouter.ts`: remove the `usersRouter` import and its `apiRouter.use` line
 - `src/config/env.ts` and `.env.example`: remove `SERVER_URL`, `OAUTH_CALLBACK_BASE_URL`, `BETTER_AUTH_SECRET`, and the `RESEND_*`, `GITHUB_*` and `GOOGLE_*` variables
 - `prisma/schema.prisma`: remove the `role` enum and the `user`, `session`, `account` and `verification` models
-- Tests: delete `__tests__/unit/auth/`, `__tests__/unit/email/`, `__tests__/unit/config/authLogger.test.ts`, `__tests__/utils/`, and `__tests__/integration/usersRouter.test.ts` and `passwordReset.test.ts`; in `__tests__/setup/mocks.setup.ts` remove the email mocks and the `auth` / `authGeneral` limiters; in `__tests__/unit/app.test.ts` remove `auth` and `authGeneral` from the limiter mocks; remove the auth limiter tests from `__tests__/integration/rateLimiterMounts.test.ts`, the reset-token test from `requestLogging.test.ts` and the redaction test from `__tests__/unit/utils/requestLogger.test.ts`; remove the auth variables and their tests from `__tests__/unit/config/env.test.ts`
+- Tests: delete `__tests__/integration/clientIp.test.ts`, `__tests__/unit/auth/`, `__tests__/unit/email/`, `__tests__/unit/config/authLogger.test.ts`, `__tests__/utils/`, and `__tests__/integration/usersRouter.test.ts` and `passwordReset.test.ts`; in `__tests__/setup/mocks.setup.ts` remove the email mocks and the `auth` / `authGeneral` limiters; in `__tests__/unit/app.test.ts` remove `auth` and `authGeneral` from the limiter mocks; remove the auth limiter tests from `__tests__/integration/rateLimiterMounts.test.ts`, the reset-token test from `requestLogging.test.ts` and the redaction test from `__tests__/unit/utils/requestLogger.test.ts`; remove the auth variables and their tests from `__tests__/unit/config/env.test.ts`
 - `npm uninstall better-auth resend -w @my-app/server`
 
 ### Web app
@@ -259,7 +259,7 @@ The server as a Docker image, run with PostgreSQL behind Caddy (automatic HTTPS)
 
 - Delete `apps/server/Dockerfile`, `.dockerignore`, `docker-compose.yml`, `docker-compose.prod.yml`, `caddy/`, `.env.production.example` and `.github/workflows/deploy.yml`
 - `.github/workflows/ci.yml`: remove the `docker` job
-- `apps/server/src/app.ts`: remove `app.set("trust proxy", 1)` if the server will not run behind a reverse proxy
+- Set `TRUST_PROXY` for whatever proxies are in front of the server instead, or leave it unset if there are none
 
 ## Discord notifications
 

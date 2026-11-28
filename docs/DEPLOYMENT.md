@@ -9,7 +9,7 @@
 
 Session cookies must reach the API, and browsers block third-party cookies, so the web app talks to the API in one of two ways:
 
-- **Through the web app's host (default):** the host forwards `/server/*` to the API (the `/server/*` redirect in `apps/web/netlify.toml`), so cookies stay on the web app's domain wherever the API runs. Build the web app with `VITE_SERVER_URL=/server`, and set `OAUTH_CALLBACK_BASE_URL=https://<web app domain>/server` on the server so OAuth callbacks come back the same way
+- **Through the web app's host (default):** the host forwards `/server/*` to the API (the `/server/*` redirect in `apps/web/netlify.toml`), so cookies stay on the web app's domain wherever the API runs. Build the web app with `VITE_SERVER_URL=/server`, and set `OAUTH_CALLBACK_BASE_URL=https://<web app domain>/server` on the server so OAuth callbacks come back the same way. Per-IP rate limits then see the web host's address rather than the user's - see [Client IP addresses](#client-ip-addresses)
 - **Directly:** when the API shares the web app's registrable domain (`example.com` and `api.example.com`), the cookies are same-site without a proxy. Build with `VITE_SERVER_URL=https://api.example.com`, leave `OAUTH_CALLBACK_BASE_URL` unset, remove the `/server/*` redirect, and add the API's origin to `connect-src` in the Content-Security-Policy in `netlify.toml`
 
 ## Web app on Netlify
@@ -35,7 +35,25 @@ The web app is a single-page app, and social crawlers (Discord, Slack, Facebook,
 3. Point the API domain (`DOMAIN`) at the host's IP address. Caddy requests the certificate as soon as it starts, so the DNS record must resolve first.
 4. Run `docker compose up -d`. It builds the server image on the host for the first start; from then on the deploy workflow ships the image CI built. The server applies pending migrations on every start.
 
-On a host that already runs a reverse proxy for other apps, remove the `caddy` service and the `caddy/` folder, put the `server` service on that proxy's Docker network under an alias unique to the app, and point the proxy at that alias on port 3000. Leave `db` on the app's own network.
+On a host that already runs a reverse proxy for other apps, remove the `caddy` service and the `caddy/` folder, put the `server` service on that proxy's Docker network under an alias unique to the app, and point the proxy at that alias on port 3000. Leave `db` on the app's own network. `TRUST_PROXY` stays at its default of `1` while that proxy is the only one in front of the server.
+
+## Client IP addresses
+
+The rate limits and the request log identify clients by IP address, and better-auth uses the same address for its own rate limits and each session's recorded IP. Behind proxies the client's address arrives in `X-Forwarded-For`, a header any client can also send, so `TRUST_PROXY` tells the server which entries to believe:
+
+- Unset (the default): none. The client IP is whoever connected, which is right when nothing sits in front of the server, as in local development
+- `1`, what `docker-compose.yml` sets for its Caddy: the entry the one proxy in front added
+- A larger hop count, or a comma-separated list of the proxies' addresses or subnets, for longer chains
+- `true` is refused: it would let any client choose its own address
+
+Too low, and every user appears to come from a proxy and they all share one rate limit. Too high, and clients can claim any address and dodge the limits. When requests carry `X-Forwarded-For` but `TRUST_PROXY` is unset, the rate limiter logs `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR`.
+
+To find the value on a platform that does not document its proxies, deploy with `TRUST_PROXY=1` and compare the `ip` in the server's request log with your own public address:
+
+1. Request any API URL. If the logged `ip` is not yours, raise `TRUST_PROXY` by one and repeat
+2. Once it matches, request again with a made-up header: `curl -H "X-Forwarded-For: 192.0.2.1" https://<api domain>/`. If the log shows `192.0.2.1`, the value is one too high
+
+When the web app's host proxies the API (the default in [Web app and API addresses](#web-app-and-api-addresses)), every request reaches the API from that host, so the server sees the host's address instead of the user's, and users the host serves from the same place share the rate limits. Caddy also replaces an incoming `X-Forwarded-For` unless its `trusted_proxies` lists the sender. Trusting the web host's entries needs the address ranges its proxy uses, in Caddy's `trusted_proxies` and as a `TRUST_PROXY` list - a hop count would also trust clients that call the API directly with a made-up header. Without those ranges, call the API directly when per-user rate limits matter.
 
 ## Deploying from GitHub Actions
 

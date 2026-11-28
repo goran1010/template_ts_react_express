@@ -1,10 +1,31 @@
-import { describe, test, expect, vi, beforeEach } from "vitest";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import request from "supertest";
 import type { Request, Response, NextFunction } from "express";
 
 beforeEach(() => {
   vi.resetModules();
 });
+
+afterEach(() => {
+  delete process.env["TRUST_PROXY"];
+});
+
+async function loggedIpFor(forwardedFor: string) {
+  const { app } = await import("../../src/app.js");
+  const { logger } = await import("../../src/utils/logger.js");
+
+  await request(app).get("/unknown-route").set("X-Forwarded-For", forwardedFor);
+
+  let ip: unknown;
+  await vi.waitFor(() => {
+    const call = vi
+      .mocked(logger.info)
+      .mock.calls.find(([, message]) => message === "Request completed");
+    expect(call).toBeDefined();
+    ip = (call?.[0] as { ip?: unknown }).ip;
+  });
+  return ip;
+}
 
 describe("app", () => {
   test("app responds with status 500 if an unexpected error occurs", async () => {
@@ -81,5 +102,27 @@ describe("app", () => {
         "Request completed",
       );
     });
+  });
+
+  test("ignores X-Forwarded-For when TRUST_PROXY is unset", async () => {
+    const ip = await loggedIpFor("203.0.113.7");
+
+    expect(ip).not.toBe("203.0.113.7");
+  });
+
+  test("takes the client IP from X-Forwarded-For through the trusted hops", async () => {
+    process.env["TRUST_PROXY"] = "1";
+
+    const ip = await loggedIpFor("198.51.100.1, 203.0.113.7");
+
+    expect(ip).toBe("203.0.113.7");
+  });
+
+  test("refuses to start when TRUST_PROXY is true", async () => {
+    process.env["TRUST_PROXY"] = "true";
+
+    await expect(import("../../src/app.js")).rejects.toThrow(
+      "invalid IP address: true",
+    );
   });
 });

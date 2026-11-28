@@ -6,6 +6,7 @@ import { prisma } from "../db/prisma.js";
 import { env } from "./env.js";
 import { sendConfirmationEmail } from "../email/confirmationEmail.js";
 import { sendResetPasswordEmail } from "../email/resetPasswordEmail.js";
+import { CLIENT_IP_HEADER } from "../auth/forwardClientIp.js";
 import { logger } from "../utils/logger.js";
 
 const auth = betterAuth({
@@ -59,6 +60,12 @@ const auth = betterAuth({
       clientId: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
       redirectURI: `${env.OAUTH_CALLBACK_BASE_URL}/api/auth/callback/google`,
+    },
+  },
+  advanced: {
+    ipAddress: {
+      // set by forwardClientIp from req.ip, which follows TRUST_PROXY
+      ipAddressHeaders: [CLIENT_IP_HEADER],
     },
   },
   // better-auth's own warnings and errors, as pino JSON like the rest of the
