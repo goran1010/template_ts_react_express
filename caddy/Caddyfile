@@ -1,0 +1,6 @@
+# Forwards the API domain to the server container and gets its HTTPS
+# certificate from Let's Encrypt; DOMAIN must point at the host first.
+# No access log: the server logs every request itself, with tokens removed.
+{$DOMAIN} {
+	reverse_proxy server:3000
+}

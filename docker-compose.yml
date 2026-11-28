@@ -1,0 +1,103 @@
+# The API in production: Caddy (HTTPS), the server and PostgreSQL. The webapp
+# is a static build and deploys separately (see docs/DEPLOYMENT.md).
+# Values come from .env next to this file (see .env.production.example).
+
+# Docker keeps container logs forever by default; cap each service at 5 files
+# of 10 MB, oldest dropped first
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # --- Caddy: reverse proxy + automatic HTTPS ---
+  # Holds ports 80 and 443, gets the certificate for DOMAIN and forwards to
+  # the server. On a host that already runs a reverse proxy, remove this
+  # service and point that proxy at the server instead.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # the directory, not the file: a single-file mount keeps the file it
+      # started with, and git pull replaces a changed file with a new one, so
+      # caddy reload would reload the old config
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - DOMAIN=${DOMAIN}
+    depends_on:
+      - server
+    logging: *logging
+
+  # --- Server: the Node.js API ---
+  # Not published on a host port - only Caddy reaches it, at hostname
+  # "server" on the compose network.
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # node:26-slim ships no curl/wget; node's built-in fetch probes /health,
+    # which includes a database round-trip
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - WEBAPP_URL=https://${WEBAPP_DOMAIN}
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      - SERVER_URL=https://${DOMAIN}
+      - OAUTH_CALLBACK_BASE_URL=${OAUTH_CALLBACK_BASE_URL:-}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    logging: *logging
+
+  # --- PostgreSQL database ---
+  # Data lives in a named volume, so it survives container restarts and
+  # rebuilds.
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+
+volumes:
+  pgdata:
+  # certificates and their keys
+  caddy_data:
+  # Caddy's autosave of the running config; the Caddyfile stays the source
+  caddy_config:

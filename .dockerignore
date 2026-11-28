@@ -1,0 +1,19 @@
+# Only the server image is built from this context (apps/server/Dockerfile)
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+**/*.log
+**/*.tsbuildinfo
+apps/server/src/generated
+apps/server/__tests__
+apps/web/src
+apps/web/public
+apps/web/__tests__
+e2e/tests
+e2e/test-results
+e2e/playwright-report
+.git
+.github
+docs

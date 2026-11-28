@@ -1,0 +1,10 @@
+# Production override: the server runs the image CI built and pushed instead
+# of building on the host. The deploy workflow passes both files and sets
+# SERVER_IMAGE; to run compose commands by hand on the host, add these to the
+# .env next to this file:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+#   SERVER_IMAGE=ghcr.io/<owner>/<repository>-server:latest
+services:
+  server:
+    image: ${SERVER_IMAGE:?SERVER_IMAGE is not set}
+    build: !reset null
