@@ -1,0 +1,35 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "files": [
+    "apps/*/src/**/*.{ts,tsx}",
+    "apps/*/__tests__/**/*.{ts,tsx}",
+    "apps/*/scripts/**/*.{js,ts}",
+    "packages/*/src/**/*.ts",
+    "e2e/**/*.ts",
+    "README.md",
+    "docs/**/*.md",
+    ".github/**/*.{yml,yaml,md}"
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/src/generated/**"
+  ],
+  "words": [
+    "CREATEDB",
+    "datname",
+    "Dobrodošli",
+    "jezik",
+    "loggable",
+    "pgdata",
+    "Početna",
+    "Prebačeno",
+    "prerender",
+    "prerendered",
+    "prerenders",
+    "Promijeni",
+    "WCAG"
+  ]
+}

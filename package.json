@@ -1,0 +1,50 @@
+{
+  "name": "my-app",
+  "private": true,
+  "type": "module",
+  "author": "Goran Jović",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/server"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @my-app/server",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present -- --run",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "spell": "cspell --no-progress --config .cspell.json",
+    "db:migrate": "npm run db:migrate -w @my-app/server --",
+    "db:setup": "npm run db:setup -w @my-app/server",
+    "db:generate": "npm run db:generate -w @my-app/server",
+    "db:seed": "npm run db:seed -w @my-app/server",
+    "db:reset": "npm run db:reset -w @my-app/server",
+    "db:studio": "npm run db:studio -w @my-app/server",
+    "clean:branches": "git branch --merged | grep -Ev '(^\\*|main)' | xargs git branch -d && git fetch -p"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.0.5",
+    "concurrently": "^10.0.6",
+    "cspell": "^10.3.3",
+    "eslint": "^10.10.0",
+    "globals": "^17.12.0",
+    "prettier": "^3.9.6",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.69.0",
+    "vitest": "^5.0.5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  }
+}

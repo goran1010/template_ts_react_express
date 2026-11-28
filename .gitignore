@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Generated Prisma client
+apps/server/src/generated/
+
+# Test output
+coverage/
+e2e/test-results/
+e2e/playwright-report/
+e2e/.auth/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Caches
+.npm
+.eslintcache
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# OS
+.DS_Store
+
+# Claude Code local files
+.claude/
